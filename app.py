@@ -1,6 +1,9 @@
 import streamlit as st
 from supabase import create_client, Client
-from datetime import date, timedelta
+from datetime import date, timedelta, datetime
+from zoneinfo import ZoneInfo
+
+TZ = ZoneInfo("America/Monterrey")
 
 st.set_page_config(page_title="Julian — Execution Tracker", page_icon="✓", layout="centered")
 
@@ -90,12 +93,16 @@ def save_data(supabase: Client, data: dict) -> None:
     )
 
 
+def local_today() -> date:
+    return datetime.now(TZ).date()
+
+
 def today_key():
-    return date.today().isoformat()
+    return local_today().isoformat()
 
 
 def week_key():
-    d = date.today()
+    d = local_today()
     monday = d - timedelta(days=d.weekday())
     return monday.isoformat()
 
@@ -119,7 +126,7 @@ def get_week_state(data):
 
 
 def is_task_today(task):
-    dow = date.today().weekday()
+    dow = local_today().weekday()
     if task["id"] == "gym":
         return dow in [0, 1, 3, 5, 6]
     return dow in task.get("days", list(range(7)))
@@ -155,7 +162,7 @@ supabase = get_supabase()
 require_app_password()
 data = load_data(supabase)
 
-today = date.today()
+today = local_today()
 dow = today.weekday()
 day_label = f"{DAYS[dow]}, {MONTHS[today.month-1]} {today.day}"
 
